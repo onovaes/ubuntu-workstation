@@ -1,0 +1,36 @@
+---
+# Monta o disco separado em /home pelo UUID. Só grava no /etc/fstab: a montagem
+# acontece no próximo boot (montar por cima da /home com a sessão aberta quebra o login).
+
+- name: Disco da /home
+  when: home_disk_enabled | bool
+  block:
+    - name: Confere que o UUID foi informado
+      ansible.builtin.assert:
+        that: home_disk_uuid | length > 0
+        fail_msg: "Defina home_disk_uuid no local.yml (veja com: lsblk -f)."
+
+    - name: Confere que o disco está ligado nesta máquina
+      ansible.builtin.stat:
+        path: "/dev/disk/by-uuid/{{ home_disk_uuid }}"
+      register: home_disk_device
+      failed_when: not home_disk_device.stat.exists
+
+    # Os arquivos do disco pertencem ao UID da máquina antiga. Se o UID daqui for
+    # outro, o usuário perde acesso à própria home.
+    - name: Confere o UID do usuário
+      ansible.builtin.assert:
+        that: getent_passwd[workstation_user][1] | int == home_disk_expected_uid | int
+        fail_msg: >-
+          {{ workstation_user }} tem UID {{ getent_passwd[workstation_user][1] }},
+          mas o disco foi gravado com UID {{ home_disk_expected_uid }}.
+
+    - name: Linha da /home no /etc/fstab
+      ansible.posix.mount:
+        path: /home
+        src: "UUID={{ home_disk_uuid }}"
+        fstype: "{{ home_disk_fstype }}"
+        opts: defaults
+        dump: "0"
+        passno: "2"
+        state: present

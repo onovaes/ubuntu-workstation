@@ -1,0 +1,31 @@
+---
+- name: Ajustes de kernel (sysctl)
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/60-workstation.conf
+    reload: true
+  loop: "{{ sysctl_settings | dict2items }}"
+
+- name: Entradas extras no /etc/hosts
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^{{ item.ip | regex_escape }}\s'
+    line: "{{ item.ip }} {{ item.names }}"
+  loop: "{{ extra_hosts }}"
+  loop_control:
+    label: "{{ item.names }}"
+
+- name: Crontab do usuário
+  ansible.builtin.cron:
+    name: "{{ item.name }}"
+    user: "{{ workstation_user }}"
+    minute: "{{ item.minute | default('*') }}"
+    hour: "{{ item.hour | default('*') }}"
+    day: "{{ item.day | default('*') }}"
+    month: "{{ item.month | default('*') }}"
+    weekday: "{{ item.weekday | default('*') }}"
+    job: "{{ item.job }}"
+  loop: "{{ user_cron_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"

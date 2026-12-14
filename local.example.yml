@@ -1,0 +1,29 @@
+---
+# Copie para local.yml (fora do git) e ajuste para a sua máquina.
+#   cp local.example.yml local.yml
+# Tudo o que é pessoal fica aqui: o repositório é público.
+
+# Padrão: o usuário que roda o playbook.
+# workstation_user: seu_usuario
+
+# Pacotes e snaps a mais, além das listas do group_vars/all.yml.
+apt_packages_extra: []
+snaps_extra: []
+#  - { name: postman }
+
+# Entradas extras no /etc/hosts.
+extra_hosts: []
+#  - { ip: 192.168.0.10, names: lab.exemplo.com.br }
+
+# Crontab do usuário.
+user_cron_jobs: []
+#  - name: relatorio-diario
+#    minute: "0"
+#    hour: "9"
+#    weekday: "1-5"
+#    job: "$HOME/scripts/relatorio.sh >> $HOME/.cache/relatorio.log 2>&1"
+
+# Disco separado com a /home (ver README). Descubra o UUID com: lsblk -f
+home_disk_enabled: false
+home_disk_uuid: ""
+# home_disk_fstype: ext4

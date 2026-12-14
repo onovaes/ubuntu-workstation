@@ -1,0 +1,18 @@
+---
+- name: Docker Engine e plugins
+  ansible.builtin.apt:
+    name: "{{ docker_packages }}"
+    state: present
+
+- name: Usuário no grupo docker (vale a partir do próximo login)
+  ansible.builtin.user:
+    name: "{{ workstation_user }}"
+    groups: docker
+    append: true
+
+- name: Docker ativo
+  ansible.builtin.systemd_service:
+    name: docker
+    enabled: true
+    state: started
+  tags: [services]

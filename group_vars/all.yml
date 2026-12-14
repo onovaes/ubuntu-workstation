@@ -1,0 +1,93 @@
+---
+# Usuário dono da workstation. Padrão: quem roda o playbook.
+workstation_user: "{{ lookup('ansible.builtin.env', 'USER') }}"
+
+# Pacotes APT do Ubuntu. Extras desta máquina: apt_packages_extra no local.yml.
+apt_packages:
+  - ansible
+  - ansible-lint
+  - apache2-utils
+  - curl
+  - git
+  - gnupg
+  - htop
+  - hwinfo
+  - inxi
+  - kitty
+  - lazygit
+  - lshw
+  - make
+  - mariadb-client-core
+  - moreutils
+  - nmap
+  - pipx
+  - python3-pip
+  - python3-virtualenv
+  - rclone
+  - remmina
+  - remmina-plugin-rdp
+  - resources
+  - restic
+  - s-tui
+  - traceroute
+  - unzip
+  - whois
+apt_packages_extra: []
+
+# Pacotes que vêm dos repositórios de terceiros (role repos).
+third_party_packages:
+  - gh
+  - terraform
+  - tailscale
+
+# PHP só de linha de comando (o desenvolvimento roda em Docker).
+php_packages:
+  - php-cli
+  - php-curl
+  - php-intl
+  - php-mbstring
+  - php-xml
+  - php-zip
+  - composer
+
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+# Snaps. classic: true para os que pedem confinamento clássico.
+snaps:
+  - { name: aws-cli, classic: true }
+  - { name: bitwarden }
+  - { name: brave }
+  - { name: bruno }
+  - { name: chromium }
+  - { name: code, classic: true }
+  - { name: dbeaver-ce, classic: true }
+  - { name: firefox }
+  - { name: git-cola }
+  - { name: k6 }
+  - { name: libreoffice }
+  - { name: mysql-workbench-community }
+  - { name: telegram-desktop }
+snaps_extra: []
+
+# Binários baixados de releases do GitHub, com versão e checksum fixos.
+s5cmd_version: "2.3.0"
+s5cmd_sha256: de0fdbfa3aceae55e069ba81a0fc17b2026567637603734a387b2fca06c299b4
+
+# Ajustes de kernel. inotify alto: IDEs e watchers (Vite, PHPStan) em projetos grandes.
+sysctl_settings:
+  fs.inotify.max_user_watches: 524288
+
+# Entradas extras no /etc/hosts e no crontab do usuário (definir no local.yml).
+extra_hosts: []
+user_cron_jobs: []
+
+# Disco separado com a /home. Desligado até o disco ser ligado nesta máquina.
+home_disk_enabled: false
+home_disk_uuid: ""
+home_disk_fstype: ext4
+home_disk_expected_uid: 1000

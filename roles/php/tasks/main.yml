@@ -1,0 +1,7 @@
+---
+# Só a linha de comando, do próprio Ubuntu: o desenvolvimento roda em Docker.
+- name: PHP CLI e composer
+  ansible.builtin.apt:
+    name: "{{ php_packages }}"
+    state: present
+    install_recommends: false
