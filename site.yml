@@ -1,0 +1,28 @@
+---
+- name: Configura a workstation Ubuntu
+  hosts: workstation
+  become: true
+  vars_files:
+    # O teste em container usa o local.example.yml (make test).
+    - "{{ workstation_local_vars | default('local.yml') }}"
+
+  pre_tasks:
+    - name: Confere que a máquina é Ubuntu
+      ansible.builtin.assert:
+        that: ansible_distribution == "Ubuntu"
+        fail_msg: "Este playbook é para Ubuntu (encontrado: {{ ansible_distribution }})."
+
+    - name: Confere que o usuário existe
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ workstation_user }}"
+
+  roles:
+    - { role: repos, tags: [repos] }
+    - { role: packages, tags: [packages] }
+    - { role: php, tags: [php] }
+    - { role: docker, tags: [docker] }
+    - { role: snaps, tags: [snaps] }
+    - { role: tools, tags: [tools] }
+    - { role: system, tags: [system] }
+    - { role: home_disk, tags: [home_disk] }

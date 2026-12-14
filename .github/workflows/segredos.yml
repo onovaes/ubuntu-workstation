@@ -1,0 +1,28 @@
+name: Segredos
+
+# Procura segredos (chaves, tokens, senhas) no código e em todo o histórico do git.
+# O repositório é público: um segredo que chega ao GitHub tem de ser revogado,
+# não só apagado.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,9 @@
+---
+- name: Snaps
+  community.general.snap:
+    name: "{{ item.name }}"
+    classic: "{{ item.classic | default(false) }}"
+    state: present
+  loop: "{{ snaps + snaps_extra }}"
+  loop_control:
+    label: "{{ item.name }}"

@@ -1,0 +1,7 @@
+# Variáveis pessoais desta máquina (usuário, hosts, crontab, UUID de disco).
+local.yml
+
+# Levantamento da máquina antiga: tem dados pessoais.
+levantamento/
+
+*.retry

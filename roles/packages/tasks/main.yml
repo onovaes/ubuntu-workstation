@@ -1,0 +1,24 @@
+---
+- name: Pacotes do Ubuntu e dos repositórios de terceiros
+  ansible.builtin.apt:
+    name: "{{ apt_packages + apt_packages_extra + third_party_packages }}"
+    state: present
+
+# O .deb do Chrome cria e mantém o próprio repositório em /etc/apt/sources.list.d.
+# Configurar o repositório aqui duplicaria a entrada e quebraria o apt update.
+- name: Verifica se o Google Chrome já está instalado
+  ansible.builtin.stat:
+    path: /usr/bin/google-chrome-stable
+  register: packages_chrome_bin
+
+- name: Instala o Google Chrome pelo .deb oficial
+  ansible.builtin.apt:
+    deb: https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+  when: not packages_chrome_bin.stat.exists
+
+- name: Tailscale ativo
+  ansible.builtin.systemd_service:
+    name: tailscaled
+    enabled: true
+    state: started
+  tags: [services]

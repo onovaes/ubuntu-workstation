@@ -1,0 +1,31 @@
+---
+# s5cmd: não tem pacote no Ubuntu. Cada versão fica em /opt/s5cmd/<versão>,
+# e /usr/local/bin/s5cmd aponta para a versão de s5cmd_version.
+
+- name: Pasta da versão do s5cmd
+  ansible.builtin.file:
+    path: "/opt/s5cmd/{{ s5cmd_version }}"
+    state: directory
+    mode: "0755"
+
+- name: Baixa o s5cmd (com checksum)
+  ansible.builtin.get_url:
+    url: "https://github.com/peak/s5cmd/releases/download/v{{ s5cmd_version }}/s5cmd_{{ s5cmd_version }}_Linux-64bit.tar.gz"
+    dest: "/opt/s5cmd/{{ s5cmd_version }}/s5cmd.tar.gz"
+    checksum: "sha256:{{ s5cmd_sha256 }}"
+    mode: "0644"
+
+- name: Extrai o s5cmd
+  ansible.builtin.unarchive:
+    src: "/opt/s5cmd/{{ s5cmd_version }}/s5cmd.tar.gz"
+    dest: "/opt/s5cmd/{{ s5cmd_version }}"
+    include: [s5cmd]
+    remote_src: true
+    creates: "/opt/s5cmd/{{ s5cmd_version }}/s5cmd"
+
+- name: Link do s5cmd no PATH
+  ansible.builtin.file:
+    src: "/opt/s5cmd/{{ s5cmd_version }}/s5cmd"
+    dest: /usr/local/bin/s5cmd
+    state: link
+    force: true

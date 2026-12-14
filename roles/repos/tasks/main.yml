@@ -1,0 +1,50 @@
+---
+# Repositórios APT de terceiros, no formato deb822 (.sources), com a chave
+# baixada do próprio fornecedor. O Chrome cuida do próprio repositório (role packages).
+
+- name: Dependências para gerenciar repositórios deb822
+  ansible.builtin.apt:
+    name: [python3-debian, ca-certificates, gnupg]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Repositório do Docker
+  ansible.builtin.deb822_repository:
+    name: docker
+    uris: https://download.docker.com/linux/ubuntu
+    suites: "{{ ansible_distribution_release }}"
+    components: stable
+    architectures: amd64
+    signed_by: https://download.docker.com/linux/ubuntu/gpg
+
+- name: Repositório da HashiCorp (terraform)
+  ansible.builtin.deb822_repository:
+    name: hashicorp
+    uris: https://apt.releases.hashicorp.com
+    suites: "{{ ansible_distribution_release }}"
+    components: main
+    architectures: amd64
+    signed_by: https://apt.releases.hashicorp.com/gpg
+
+- name: Repositório do Tailscale
+  ansible.builtin.deb822_repository:
+    name: tailscale
+    uris: https://pkgs.tailscale.com/stable/ubuntu
+    suites: "{{ ansible_distribution_release }}"
+    components: main
+    signed_by: "https://pkgs.tailscale.com/stable/ubuntu/{{ ansible_distribution_release }}.noarmor.gpg"
+
+- name: Repositório do GitHub CLI
+  ansible.builtin.deb822_repository:
+    name: github-cli
+    uris: https://cli.github.com/packages
+    suites: stable
+    components: main
+    architectures: amd64
+    signed_by: https://cli.github.com/packages/githubcli-archive-keyring.gpg
+
+- name: Atualiza o cache do APT
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
